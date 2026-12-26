@@ -8,7 +8,7 @@ A Kotlin library for Spring Boot applications. The `@Loggable` annotation logs m
 - The Gradle Wrapper included in this repository
 - A Kotlin Spring Boot consumer application with Spring AOP
 
-The aspect intercepts calls to methods on Spring-managed beans that pass through a proxy. Self-invocation within the same instance bypasses the proxy. For concrete Kotlin classes, enable the `kotlin-spring` plugin; alternatively, use interface-based proxies. Private methods are not intercepted.
+The aspect intercepts calls to methods on Spring-managed beans that pass through a proxy. Self-invocation within the same instance bypasses the proxy. Kotlin methods are final by default; an advised method must be `open` in the bytecode (or be overridden from an interface). Enabling `kotlin-spring` opens members of Spring-annotated classes, but does not necessarily open a method inherited from an unannotated base class. Private methods are not intercepted. The library detects final `@Loggable` methods on CGLIB proxies and fails bean creation with an actionable message.
 
 ## Build and test
 

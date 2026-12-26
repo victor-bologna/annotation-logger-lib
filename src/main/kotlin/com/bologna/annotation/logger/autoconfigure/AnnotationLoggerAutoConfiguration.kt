@@ -12,4 +12,9 @@ class AnnotationLoggerAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     fun loggerAspect(): LoggerAspect = LoggerAspect()
+
+    @Bean
+    @ConditionalOnMissingBean
+    fun loggableMethodValidationPostProcessor(): LoggableMethodValidationPostProcessor =
+        LoggableMethodValidationPostProcessor()
 }

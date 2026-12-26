@@ -55,6 +55,10 @@ dependencies {
 
 Refresh Gradle dependencies. If the Kotlin consumer does not already enable proxies for Spring components, apply the `org.jetbrains.kotlin.plugin.spring` plugin using the same Kotlin version as the consumer's Kotlin plugin. Annotated methods must be interceptable methods on Spring beans; self-invocations do not pass through the proxy.
 
+Kotlin methods are final by default. A method annotated in an abstract base class must be declared `open` (or be an interface override) so the Spring CGLIB proxy can intercept it. The `kotlin-spring` plugin opens members of Spring-annotated classes, but a concrete `@Service` subclass does not automatically make a final method declared by an unannotated base class overridable.
+
+Without this, CGLIB cannot override the final method, so the call bypasses the advice and can execute directly against the proxy object, whose inherited constructor properties may be uninitialized. This library now detects final `@Loggable` methods on CGLIB proxies during bean creation and reports that the method must be `open`, rather than allowing a later `NullPointerException`.
+
 Then use `@Loggable` on a method. `logLevel` accepts `TRACE`, `DEBUG`, `INFO`, `WARN`, and `ERROR`; `parameters` selects parameters to log and `"ALL"` selects all of them; `showResult` controls whether the return value is included in the log.
 
 ## 5. GitHub source code versus an installable artifact
