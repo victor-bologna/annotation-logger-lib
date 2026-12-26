@@ -86,12 +86,12 @@ interface TestLoggingService {
 }
 
 open class TestLoggingServiceImpl : TestLoggingService {
-    @Loggable(logLevel = "INFO", parameters = ["orderId"])
+    @Loggable(logLevel = LogLevel.INFO, parameters = ["orderId"])
     override fun process(orderId: String): String = "processed:$orderId"
 
-    @Loggable(logLevel = "INFO", showResult = false)
+    @Loggable(logLevel = LogLevel.WARN, showResult = false)
     override fun processWithoutResult(): String = "sensitive-result"
 
-    @Loggable(logLevel = "INFO")
+    @Loggable(logLevel = LogLevel.INFO)
     override fun fail(): String = throw IllegalStateException("simulated failure")
 }

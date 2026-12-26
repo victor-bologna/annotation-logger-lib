@@ -30,7 +30,6 @@ class LoggerAspect {
         else
             argumentsByName.filterKeys { it in loggableAnnotation.parameters }
 
-        val logLevel = LogLevel.valueOf(loggableAnnotation.logLevel.uppercase())
         val logMessageStart= buildLogMessage(
             className = joinPoint.target.javaClass.simpleName,
             methodName = method.name,
@@ -39,7 +38,7 @@ class LoggerAspect {
         )
 
         var result: Any? = null
-        logMessage(logLevel, logMessageStart)
+        logMessage(loggableAnnotation.logLevel, logMessageStart)
         val startTime = System.nanoTime()
 
         try {
@@ -69,7 +68,7 @@ class LoggerAspect {
                 executionTime = endTime - startTime
             )
 
-            logMessage(logLevel, logMessageEnd)
+            logMessage(loggableAnnotation.logLevel, logMessageEnd)
         }
     }
 

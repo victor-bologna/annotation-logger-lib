@@ -1,5 +1,7 @@
 package com.bologna.annotation.logger
 
+import com.bologna.annotation.logger.enums.LogLevel
+
 /**
  * Annotation to log method execution time and parameters.
  *
@@ -10,7 +12,7 @@ package com.bologna.annotation.logger
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)
 annotation class Loggable(
-    val logLevel: String = "DEBUG",
+    val logLevel: LogLevel = LogLevel.DEBUG,
     val showResult: Boolean = true,
     val parameters: Array<String> = []
 )
