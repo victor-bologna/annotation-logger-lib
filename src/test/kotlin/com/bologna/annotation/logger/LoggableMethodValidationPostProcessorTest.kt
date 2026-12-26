@@ -23,10 +23,11 @@ class LoggableMethodValidationPostProcessorTest {
 
         assertTrue(AopUtils.isCglibProxy(proxy))
 
-        val exception = assertThrows(IllegalStateException::class.java) {
-            LoggableMethodValidationPostProcessor()
-                .postProcessAfterInitialization(proxy, "finalLoggableMethodBean")
-        }
+        val exception =
+            assertThrows(IllegalStateException::class.java) {
+                LoggableMethodValidationPostProcessor()
+                    .postProcessAfterInitialization(proxy, "finalLoggableMethodBean")
+            }
 
         assertTrue(exception.message!!.contains("declare the method open in Kotlin"))
     }
@@ -37,20 +38,20 @@ class LoggableMethodValidationPostProcessorTest {
             .withConfiguration(
                 AutoConfigurations.of(
                     AopAutoConfiguration::class.java,
-                    AnnotationLoggerAutoConfiguration::class.java
-                )
-            )
-            .withPropertyValues("spring.aop.proxy-target-class=true")
+                    AnnotationLoggerAutoConfiguration::class.java,
+                ),
+            ).withPropertyValues("spring.aop.proxy-target-class=true")
             .withBean(
                 FinalLoggableMethodBean::class.java,
-                { FinalLoggableMethodBean(TestDependency()) }
-            )
-            .run { context ->
-                val failure = context.startupFailure
-                    ?: throw AssertionError("Expected context startup to fail")
-                val messages = generateSequence(failure) { it.cause }
-                    .mapNotNull { it.message }
-                    .joinToString(" ")
+                { FinalLoggableMethodBean(TestDependency()) },
+            ).run { context ->
+                val failure =
+                    context.startupFailure
+                        ?: throw AssertionError("Expected context startup to fail")
+                val messages =
+                    generateSequence(failure) { it.cause }
+                        .mapNotNull { it.message }
+                        .joinToString(" ")
                 assertTrue(messages.contains("declare the method open in Kotlin"), messages)
             }
     }
@@ -60,7 +61,9 @@ class TestDependency {
     fun value(): String = "value"
 }
 
-open class FinalLoggableMethodBean(private val dependency: TestDependency) {
+open class FinalLoggableMethodBean(
+    private val dependency: TestDependency,
+) {
     @Loggable(logLevel = LogLevel.INFO)
     fun execute(): String = dependency.value()
 }

@@ -10,25 +10,30 @@ import java.lang.reflect.Modifier
 
 class LoggableMethodValidationPostProcessor : BeanPostProcessor {
     @Throws(BeansException::class)
-    override fun postProcessAfterInitialization(bean: Any, beanName: String): Any {
+    override fun postProcessAfterInitialization(
+        bean: Any,
+        beanName: String,
+    ): Any {
         if (!AopUtils.isCglibProxy(bean)) {
             return bean
         }
 
         val targetClass = AopUtils.getTargetClass(bean)
-        val finalLoggableMethod = ReflectionUtils.getAllDeclaredMethods(targetClass)
-            .firstOrNull { method ->
-                !method.isBridge &&
-                    !method.isSynthetic &&
-                    Modifier.isFinal(method.modifiers) &&
-                    AnnotatedElementUtils.findMergedAnnotation(method, Loggable::class.java) != null
-            }
+        val finalLoggableMethod =
+            ReflectionUtils
+                .getAllDeclaredMethods(targetClass)
+                .firstOrNull { method ->
+                    !method.isBridge &&
+                        !method.isSynthetic &&
+                        Modifier.isFinal(method.modifiers) &&
+                        AnnotatedElementUtils.findMergedAnnotation(method, Loggable::class.java) != null
+                }
 
         if (finalLoggableMethod != null) {
             throw IllegalStateException(
                 "Bean '$beanName' has final @Loggable method " +
                     "'${targetClass.name}.${finalLoggableMethod.name}'. " +
-                    "CGLIB cannot intercept final methods; declare the method open in Kotlin."
+                    "CGLIB cannot intercept final methods; declare the method open in Kotlin.",
             )
         }
 

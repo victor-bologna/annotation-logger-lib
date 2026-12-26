@@ -3,27 +3,27 @@ package com.bologna.annotation.logger
 import com.bologna.annotation.logger.enums.LogLevel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.springframework.aop.support.AopUtils
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.context.ApplicationContext
 import org.springframework.boot.SpringBootConfiguration
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
+import org.springframework.context.ApplicationContext
 import org.springframework.context.annotation.Import
-import org.springframework.aop.support.AopUtils
 import org.springframework.stereotype.Service
 
 @SpringBootTest(
     classes = [LoggerAspectTestApplication::class],
     properties = [
         "spring.aop.proxy-target-class=true",
-        "logging.level.com.bologna.annotation.logger.LoggerAspect=INFO"
-    ]
+        "logging.level.com.bologna.annotation.logger.LoggerAspect=INFO",
+    ],
 )
 @ExtendWith(OutputCaptureExtension::class)
 class LoggerAspectIntegrationTest {
@@ -67,9 +67,10 @@ class LoggerAspectIntegrationTest {
 
     @Test
     fun `logs error then end and rethrows the original exception`(output: CapturedOutput) {
-        val exception = assertThrows(IllegalStateException::class.java) {
-            service.fail()
-        }
+        val exception =
+            assertThrows(IllegalStateException::class.java) {
+                service.fail()
+            }
 
         assertEquals("simulated failure", exception.message)
         val logs = output.all
@@ -83,9 +84,7 @@ class LoggerAspectIntegrationTest {
     }
 
     @Test
-    fun `inherited annotated method executes with its constructor-injected base dependency`(
-        output: CapturedOutput
-    ) {
+    fun `inherited annotated method executes with its constructor-injected base dependency`(output: CapturedOutput) {
         val useCase = useCasesList.single()
 
         assertTrue(AopUtils.isAopProxy(useCase))
@@ -102,13 +101,15 @@ class LoggerAspectIntegrationTest {
 @Import(
     TestLoggingServiceImpl::class,
     ImplementedUseCase::class,
-    FakeRepositoryImpl::class
+    FakeRepositoryImpl::class,
 )
 class LoggerAspectTestApplication
 
 interface TestLoggingService {
     fun process(orderId: String): String
+
     fun processWithoutResult(): String
+
     fun fail(): String
 }
 
@@ -138,14 +139,13 @@ class FakeRepositoryImpl : RepositoryImpl<String> {
 }
 
 abstract class AbstractUseCase<Input, AuxiliaryInfo, Output>(
-    private val repositoryImpl: RepositoryImpl<Output>
+    private val repositoryImpl: RepositoryImpl<Output>,
 ) {
     @Loggable(logLevel = LogLevel.INFO, parameters = ["stepId"])
-    open fun execute(stepId: Long): Output =
-        repositoryImpl.findByStepId(stepId)
+    open fun execute(stepId: Long): Output = repositoryImpl.findByStepId(stepId)
 }
 
 @Service
 open class ImplementedUseCase(
-    repositoryImpl: RepositoryImpl<String>
+    repositoryImpl: RepositoryImpl<String>,
 ) : AbstractUseCase<Any, Any, String>(repositoryImpl)

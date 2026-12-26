@@ -19,23 +19,29 @@ class LoggerAspect {
         val signature = joinPoint.signature as MethodSignature
         val method = AopUtils.getMostSpecificMethod(signature.method, joinPoint.target.javaClass)
 
-        val loggableAnnotation = AnnotatedElementUtils.findMergedAnnotation(method, Loggable::class.java)
-            ?: error("@Loggable not found on method ${method.name}")
+        val loggableAnnotation =
+            AnnotatedElementUtils.findMergedAnnotation(method, Loggable::class.java)
+                ?: error("@Loggable not found on method ${method.name}")
 
-        val argumentsByName = method.parameters.mapIndexed { index, parameter ->
-            parameter.name to joinPoint.args[index]
-        }.toMap()
-        val selectedArguments = if (loggableAnnotation.parameters.contains("ALL"))
-            argumentsByName
-        else
-            argumentsByName.filterKeys { it in loggableAnnotation.parameters }
+        val argumentsByName =
+            method.parameters
+                .mapIndexed { index, parameter ->
+                    parameter.name to joinPoint.args[index]
+                }.toMap()
+        val selectedArguments =
+            if (loggableAnnotation.parameters.contains("ALL")) {
+                argumentsByName
+            } else {
+                argumentsByName.filterKeys { it in loggableAnnotation.parameters }
+            }
 
-        val logMessageStart= buildLogMessage(
-            className = joinPoint.target.javaClass.simpleName,
-            methodName = method.name,
-            status = LogStatus.START,
-            selectedArguments = selectedArguments
-        )
+        val logMessageStart =
+            buildLogMessage(
+                className = joinPoint.target.javaClass.simpleName,
+                methodName = method.name,
+                status = LogStatus.START,
+                selectedArguments = selectedArguments,
+            )
 
         var result: Any? = null
         logMessage(loggableAnnotation.logLevel, logMessageStart)
@@ -45,34 +51,42 @@ class LoggerAspect {
             result = joinPoint.proceed()
             return result
         } catch (throwable: Throwable) {
-            val logMessageError = buildLogMessage(
-                className = joinPoint.target.javaClass.simpleName,
-                methodName = method.name,
-                status = LogStatus.ERROR,
-                selectedArguments = selectedArguments,
-                result = throwable
-            )
+            val logMessageError =
+                buildLogMessage(
+                    className = joinPoint.target.javaClass.simpleName,
+                    methodName = method.name,
+                    status = LogStatus.ERROR,
+                    selectedArguments = selectedArguments,
+                    result = throwable,
+                )
 
             logMessage(LogLevel.ERROR, logMessageError)
 
             throw throwable
-        }
-        finally {
+        } finally {
             val endTime = System.nanoTime()
-            val logMessageEnd = buildLogMessage(
-                className = joinPoint.target.javaClass.simpleName,
-                methodName = method.name,
-                status = LogStatus.END,
-                selectedArguments = selectedArguments,
-                result = if (loggableAnnotation.showResult) result else null,
-                executionTime = endTime - startTime
-            )
+            val logMessageEnd =
+                buildLogMessage(
+                    className = joinPoint.target.javaClass.simpleName,
+                    methodName = method.name,
+                    status = LogStatus.END,
+                    selectedArguments = selectedArguments,
+                    result = if (loggableAnnotation.showResult) result else null,
+                    executionTime = endTime - startTime,
+                )
 
             logMessage(loggableAnnotation.logLevel, logMessageEnd)
         }
     }
 
-    private fun buildLogMessage(className: String, methodName: String, status: LogStatus, selectedArguments: Map<String,Any?>, result: Any? = null, executionTime: Long? = null): String {
+    private fun buildLogMessage(
+        className: String,
+        methodName: String,
+        status: LogStatus,
+        selectedArguments: Map<String, Any?>,
+        result: Any? = null,
+        executionTime: Long? = null,
+    ): String {
         val messageBuilder = StringBuilder()
         messageBuilder.append("c=$className m=$methodName s=${status.lowerCaseValue}")
         if (selectedArguments.isNotEmpty()) {
@@ -87,7 +101,10 @@ class LoggerAspect {
         return messageBuilder.toString()
     }
 
-    private fun logMessage(logLevel: LogLevel, message: String) {
+    private fun logMessage(
+        logLevel: LogLevel,
+        message: String,
+    ) {
         when (logLevel) {
             LogLevel.TRACE -> logger.trace(message)
             LogLevel.DEBUG -> logger.debug(message)

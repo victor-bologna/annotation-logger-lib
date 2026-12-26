@@ -15,6 +15,5 @@ class AnnotationLoggerAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    fun loggableMethodValidationPostProcessor(): LoggableMethodValidationPostProcessor =
-        LoggableMethodValidationPostProcessor()
+    fun loggableMethodValidationPostProcessor(): LoggableMethodValidationPostProcessor = LoggableMethodValidationPostProcessor()
 }

@@ -14,5 +14,5 @@ import com.bologna.annotation.logger.enums.LogLevel
 annotation class Loggable(
     val logLevel: LogLevel = LogLevel.DEBUG,
     val showResult: Boolean = true,
-    val parameters: Array<String> = []
+    val parameters: Array<String> = [],
 )
